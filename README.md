@@ -1,6 +1,6 @@
 # golfintelligence: Golf Swing Analyzer
 
-Break down one golf swing from a phone video, frame by frame, with numbers. Built on the same approach as [pitch-analyzer](https://github.com/RNDavid/pitch-analyzer): body tracking on your own computer, key moments found automatically, guide ranges a coach can edit, and a local browser app.
+Break down one golf swing from a phone video, frame by frame, with numbers. For golfers analyzing their own swings, and for coaches. Built on the same approach as [pitch-analyzer](https://github.com/RNDavid/pitch-analyzer): body tracking on your own computer, key moments found automatically, guide ranges a coach can edit, and a local browser app.
 
 ## Using the app
 
@@ -24,6 +24,10 @@ The app runs on your own computer and opens in your web browser. Videos never le
 - **Change options** re-runs with a different height, camera angle or frame rate.
 - **Download** the breakdown video, or the numbers as a spreadsheet (CSV).
 - Everything is stored in the `data` folder inside the project folder. Delete an analysis in the app, or delete that folder to remove all of them.
+
+## Sharing it with friends or coaches
+
+Send them the link to this GitHub page. Each person runs the app on their own computer with the steps above, so their videos and results stay on their computer and nobody needs an account. They need Docker Desktop, and the first start takes about 5 minutes while it builds; after that it starts in seconds.
 
 ## What you get
 
@@ -50,7 +54,7 @@ Body tracking: [MediaPipe Pose Landmarker (Heavy)](https://ai.google.dev/edge/me
 |---|---|
 | Takeaway | The hands first start moving away from where they rested at address. |
 | Top | The highest the hands get before their fastest moment (the downswing). |
-| Impact | Coming down, the frame where the hands are closest to where they were at address. |
+| Impact | Coming down, the frame where the hands are closest to where they were at address. The clip's sound isn't used. |
 | Finish | The hands come to rest after impact (or their highest point, if the clip ends first). |
 | Address | The still frames just before the takeaway (about 0.25 s); address numbers are their median. |
 | Lead arm parallel | The lead arm (shoulder to wrist) crosses horizontal, going back and coming down. Shown in the key frames. |
@@ -156,7 +160,8 @@ Golfer videos stay on your machine: the app only listens on `127.0.0.1` and stor
 
 1. ~~Core script, browser app and Docker image (ported from the pitch analyzer)~~
 2. Tune key-moment detection on real face-on and down-the-line clips, 120/240 fps and 30 fps
-3. Club tracking: shaft at P2/P6/P8, shaft lean at impact, swing plane down the line
-4. Impact from the sound of the strike, when the clip has audio
-5. Club-specific guide ranges (driver vs irons vs wedges)
-6. Face-on and down-the-line clips of the same swing combined; side-by-side comparisons and per-golfer history
+3. Guide ranges from golf teachers, replacing the rough defaults
+4. Publish a ready-built image, so a friend's first start doesn't need to build
+5. Club tracking: shaft at P2/P6/P8, shaft lean at impact, swing plane down the line
+6. Club-specific guide ranges (driver vs irons vs wedges)
+7. Face-on and down-the-line clips of the same swing combined; side-by-side comparisons and per-golfer history
