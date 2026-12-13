@@ -1,0 +1,13 @@
+services:
+  golf-analyzer:
+    build: .
+    image: golf-analyzer
+    container_name: golf-analyzer
+    # Only reachable from this computer, not from the network.
+    # (Port 8081, so it can run next to the pitch analyzer on 8080.)
+    ports:
+      - "127.0.0.1:8081:8081"
+    # Videos and results live in the "data" folder next to this file.
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

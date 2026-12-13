@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "golf-analyzer"
+version = "0.1.0"
+description = "Break down a golf swing from a phone video: key positions, turn, posture, sway, checkpoints and tempo."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mediapipe>=0.10.14",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26",
+    "pillow>=10.1",
+]
+
+[project.optional-dependencies]
+ui = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+golf-analyzer = "golf_analyzer.cli:main"
+golf-analyzer-ui = "golf_analyzer.server:main"
+
+[tool.setuptools]
+packages = ["golf_analyzer"]
+
+[tool.setuptools.package-data]
+golf_analyzer = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

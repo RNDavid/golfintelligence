@@ -1,0 +1,21 @@
+# Never commit golfer videos or anything made from them.
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.avi
+*.mkv
+*.webm
+out/
+data/
+*_pose.npz
+
+# Pose model (downloaded on first run)
+models/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
