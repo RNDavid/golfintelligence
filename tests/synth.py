@@ -13,6 +13,8 @@ from golf_analyzer import landmarks as L
 from golf_analyzer.pose import PoseTrack
 
 UP_CAM = np.array([0.0, -1.0, 0.0])
+# Way the hands go from address, in golfer axes (target, ball, up).
+SWING_PLANE = np.array([-1.0, -0.15, 0.5]) / np.linalg.norm([-1.0, -0.15, 0.5])
 
 # Timeline in seconds.
 T_ADDRESS, T_BACK, T_DOWN, T_FOLLOW, T_HOLD = 0.6, 0.84, 0.28, 0.6, 0.5
@@ -117,11 +119,18 @@ def make_swing(hand="R", view="face_on", fps=30.0, height_m=1.8, mirror_labels=F
         trail_sh = sh_mid + 0.19 * sh_line
         nose = sh_mid + neck * (tv + np.array([0, 0.35, 0])) / np.linalg.norm(tv + np.array([0, 0.35, 0]))
 
+        # The arms swing on a tilted plane: up and away from the target going
+        # back, up and toward it going through, so the hands rise from the
+        # takeaway on, as in a real swing.
         a0 = np.array([0.0, np.sin(np.radians(25)), -np.cos(np.radians(25))])
         al = np.radians(alpha)
-        arm = np.cos(al) * a0 + np.sin(al) * np.array([-1.0, 0.0, 0.0])
+        plane = SWING_PLANE * np.array([np.sign(alpha) or 1.0, 1.0, 1.0])
+        arm = np.cos(al) * a0 + abs(np.sin(al)) * plane
+        arm /= np.linalg.norm(arm)
         arm = rot_turn(arm, sh_turn / 2)
-        hands = sh_mid + 0.62 * arm
+        # Hands a little higher at impact than at address (as with a real
+        # golfer, who straightens up some as the arms extend).
+        hands = sh_mid + 0.62 * arm + np.array([0.0, 0.0, _curve(t, 0, 0, 0.03, 0.03)])
         lead_wr = hands - 0.03 * sh_line
         trail_wr = hands + 0.03 * sh_line
         lead_el = (lead_sh + lead_wr) / 2

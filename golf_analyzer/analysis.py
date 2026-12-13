@@ -165,6 +165,10 @@ def in_plane(axis: np.ndarray) -> bool:
 
 # ---------------------------------------------------------------- events
 
+# Below this many pixels from ankle to head the pose model's angles get rough.
+LOW_RES_PX = 250
+
+
 def smoothing_params(fps_eff: float) -> dict:
     """Smoothing in roughly constant real time, so slow-motion clips keep
     their detail and normal-speed clips don't lose the fast downswing."""
@@ -175,25 +179,20 @@ def smoothing_params(fps_eff: float) -> dict:
     }
 
 
-def detect_events(img: np.ndarray, world: np.ndarray, px_per_m: float, size_px: float,
-                  fps_eff: float, overrides: dict | None = None) -> tuple[Events, np.ndarray]:
-    """Find takeaway, top, impact and finish from the hands' path. Returns
-    the events and the hands' address position.
+def detect_events(img: np.ndarray, size_px: float, fps_eff: float,
+                  overrides: dict | None = None) -> tuple[Events, np.ndarray]:
+    """Find takeaway, top, impact and finish from the hands' path in the
+    picture. Returns the events and the hands' address position (pixels).
 
     Works for either hand and either camera angle: it only uses the
-    midpoint of the wrists, which hold the grip together. The path is the
-    hands' position in the picture plus their estimated distance from the
-    lens (relative to the feet, in the same pixel units), because filmed down
-    the line the takeaway and the arrival at impact run mostly toward and away
-    from the camera.
+    midpoint of the wrists, which hold the grip together. Only the picture
+    is used, not the 3D estimate: the estimated distance from the lens is
+    too noisy at the start and end of the swing, where the timing matters.
     """
     overrides = {k: v for k, v in (overrides or {}).items() if v is not None}
     T = img.shape[0]
-    hands_img = (img[:, L.L_WRIST] + img[:, L.R_WRIST]) / 2
-    hands_w = (world[:, L.L_WRIST] + world[:, L.R_WRIST]) / 2
-    feet_w = (world[:, L.L_ANKLE] + world[:, L.R_ANKLE]) / 2
-    hands = np.column_stack([hands_img, (hands_w - feet_w)[:, 2] * px_per_m])
-    height = -hands_img[:, 1]
+    hands = (img[:, L.L_WRIST] + img[:, L.R_WRIST]) / 2
+    height = -hands[:, 1]
     speed = gaussian_smooth(np.r_[0.0, np.linalg.norm(np.diff(hands, axis=0), axis=1)], 1.0)
 
     # Top: the highest the hands get before their fastest moment (the
@@ -214,7 +213,9 @@ def detect_events(img: np.ndarray, world: np.ndarray, px_per_m: float, size_px: 
 
     # Takeaway: going back from the top, find where the hands are within a few
     # percent of the backswing's length from where they rested, then keep
-    # going back while they're still visibly moving: the first movement.
+    # going back while they're still moving the way the takeaway goes. That
+    # finds the first movement, but not a forward press or a waggle, which
+    # go another way.
     disp = np.linalg.norm(hands - addr_pos, axis=1)
     thresh = max(0.04 * disp[top], 0.01 * size_px)
     takeaway = 0
@@ -222,10 +223,15 @@ def detect_events(img: np.ndarray, world: np.ndarray, px_per_m: float, size_px: 
         if disp[t] < thresh:
             takeaway = t
             break
-    # "Still moving" = more than 0.2% of body height per 1/30 s.
+    early = takeaway
+    while early < top and disp[early] < 0.2 * disp[top]:
+        early += 1
+    way = hands[early] - hands[takeaway]
+    way = way / (np.linalg.norm(way) + 1e-9)
+    # "Moving" = more than 0.2% of body height per 1/30 s.
     step = max(1, int(round(fps_eff / 30)))
     eps = 0.002 * size_px
-    while takeaway - step >= start and disp[takeaway - step] < disp[takeaway] - eps:
+    while takeaway - step >= 0 and float((hands[takeaway] - hands[takeaway - step]) @ way) > eps:
         takeaway -= step
     takeaway = overrides.get("takeaway", takeaway)
 
@@ -318,7 +324,11 @@ def analyze(track: PoseTrack, height_in: float, hand: str = "auto", view: str = 
     px_per_in = px_per_m / to_in
     size_px = px_per_m * stature_w
 
-    ev, addr_pos = detect_events(img, world, px_per_m, size_px, fps_eff, overrides)
+    ev, addr_pos = detect_events(img, size_px, fps_eff, overrides)
+    if size_px < LOW_RES_PX:
+        warnings.append(f"The golfer is only about {size_px:.0f} pixels tall in this clip, so turn and "
+                        "joint angles are rough (turns tend to read low). Use the original, "
+                        "full-resolution video, with the golfer filling most of the picture's height.")
 
     # Handedness. If the user chose it and the body tracking clearly says the
     # opposite, the tracker has the golfer's left and right swapped (it can,

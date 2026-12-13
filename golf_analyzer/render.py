@@ -143,13 +143,31 @@ def draw_body(img: Image.Image, a: Analysis, t: int, scale: float) -> None:
     key, label = spine_label(a)
     away = -np.sign(a.ball_dir[0]) if a.camera_view != "face_on" else np.sign(a.target_dir[0])
     mid = (hip_mid + sh_mid) / 2
-    _pill(d, (mid[0] + (away or 1) * 100, mid[1]), f"{label} {ser[key][t]:.0f}°", SPINE)
+    _pill(d, (mid[0] + (away or 1) * 100, mid[1]), f"{label} {_num(ser[key][t])}°", SPINE)
     e = p[s.lead_elbow]
     out = np.sign(e[0] - mid[0]) or 1  # away from the trunk, clear of the spine tag
     _pill(d, (e[0] + out * 70, e[1] - 30), f"lead arm {ser['lead_elbow'][t]:.0f}°", LEAD, size=15)
 
 
 # ------------------------------------------------------------------ panel
+
+def _num(v, decimals=0, sign=""):
+    """A number for display, never "-0"."""
+    v = round(float(v), decimals) + 0.0
+    return f"{v:{sign}.{decimals}f}"
+
+
+def _label_spots(marks, min_gap):
+    """Where to put the labels of event marks [(name, x), ...]: centered on
+    the mark, or pushed apart (first ends left of its mark, second starts
+    right of its mark) when two are closer than min_gap. Returns
+    [(dx, horizontal anchor), ...]."""
+    spots = [(0, "m")] * len(marks)
+    for k in range(len(marks) - 1):
+        if abs(marks[k + 1][1] - marks[k][1]) < min_gap:
+            spots[k], spots[k + 1] = (-3, "r"), (3, "l")
+    return spots
+
 
 def _chart(d, box, lines, t, events, title, unit, n):
     """lines: list of (values, color, label)."""
@@ -158,7 +176,7 @@ def _chart(d, box, lines, t, events, title, unit, n):
     _text(d, (x0 + 16, y0 + 12), title, 17, "bold", TEXT)
     lx = x1 - 16
     for values, color, label in reversed(lines):
-        s = f"{label} {values[t]:+.0f}{unit}" if unit == "°" else f"{label} {values[t]:+.1f} {unit}"
+        s = f"{label} {_num(values[t], 0, '+')}{unit}" if unit == "°" else f"{label} {_num(values[t], 1, '+')} {unit}"
         f = font(15, "bold")
         w = d.textlength(s, font=f)
         _text(d, (lx, y0 + 14), s, 15, "bold", color, anchor="ra")
@@ -178,12 +196,13 @@ def _chart(d, box, lines, t, events, title, unit, n):
 
     d.line([(px0, Y(0)), (px1, Y(0))], fill=GRID, width=1)
     for v in (lo + pad, hi - pad):
-        _text(d, (px0 - 8, Y(v)), f"{v:.0f}", 13, fill=FAINT, anchor="rm")
-    for name, fi in events:
+        _text(d, (px0 - 8, Y(v)), _num(v), 13, fill=FAINT, anchor="rm")
+    spots = _label_spots([(name, X(fi)) for name, fi in events], 40)
+    for (name, fi), (dx, anchor) in zip(events, spots):
         xi = X(fi)
         for yy in range(int(py0), int(py1), 8):
             d.line([(xi, yy), (xi, yy + 4)], fill=GRID, width=1)
-        _text(d, (xi, py0 - 2), name, 12, fill=FAINT, anchor="mb")
+        _text(d, (xi + dx, py0 - 2), name, 12, fill=FAINT, anchor=anchor + "b")
     for values, color, _ in lines:
         pts = [(X(i), Y(values[i])) for i in range(0, t + 1)]
         if len(pts) > 1:
@@ -252,10 +271,10 @@ def draw_panel(a: Analysis, t: int, height: int) -> Image.Image:
         xb = M + w * bounds[k + 1] / (n - 1)
         col = PHASE_COLORS[k] if bounds[k] <= t else tuple(int(c * 0.45) for c in PHASE_COLORS[k])
         d.rectangle([xa, by, xb, by + 12], fill=col)
-    for name, fi in (("top", ev.top), ("impact", ev.impact)):
-        xi = M + w * fi / (n - 1)
+    marks = [("top", M + w * ev.top / (n - 1)), ("impact", M + w * ev.impact / (n - 1))]
+    for (name, xi), (dx, anchor) in zip(marks, _label_spots(marks, 70)):
         d.line([(xi, by - 4), (xi, by + 16)], fill=TEXT, width=2)
-        _text(d, (xi, by + 20), name, 13, fill=MUTED, anchor="ma")
+        _text(d, (xi + dx, by + 20), name, 13, fill=MUTED, anchor=anchor + "a")
     xc = M + w * t / (n - 1)
     d.polygon([(xc - 7, by - 10), (xc + 7, by - 10), (xc, by - 1)], fill=TEXT)
 
@@ -273,7 +292,7 @@ def draw_panel(a: Analysis, t: int, height: int) -> Image.Image:
         x = M + k * (tw + 10)
         d.rounded_rectangle([x, ty, x + tw, ty + 74], radius=12, fill=CARD)
         _text(d, (x + 12, ty + 10), label, 13, fill=MUTED)
-        _text(d, (x + 12, ty + 30), f"{v:.0f}°", 28, "bold", col)
+        _text(d, (x + 12, ty + 30), f"{_num(v)}°", 28, "bold", col)
 
     # Charts
     marks = [("TOP", ev.top), ("IMP", ev.impact)]

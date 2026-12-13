@@ -30,7 +30,10 @@ def test_detects_hand_view_and_events(hand, view, fps):
     ev = a.events
     assert abs(ev.top - truth["top"]) <= tol
     assert abs(ev.impact - truth["impact"]) <= tol
-    assert abs(ev.takeaway - truth["takeaway"]) <= max(tol, int(0.04 * fps))
+    # Filmed down the line, the first inches of the takeaway go toward the
+    # lens and barely move in the picture, so it's found up to ~0.1 s late.
+    late = 0.04 if view == "face_on" else 0.13
+    assert -tol <= ev.takeaway - truth["takeaway"] <= max(tol, int(late * fps))
     assert ev.p3 is not None and ev.takeaway < ev.p3 < ev.top
     assert ev.p5 is not None and ev.top < ev.p5 < ev.impact
     assert ev.impact < ev.finish
@@ -116,3 +119,10 @@ def test_sequence_order():
     seq = analysis.downswing_sequence(series, world, Sides("R"), ev, fps, 1 / fps)
     assert seq["order"] == ["hips", "shoulders", "lead arm"] and seq["in_order"] and seq["reliable"]
     assert seq["peaks"]["hips"]["ms_before_impact"] == pytest.approx(30 / fps * 1000, abs=6)
+
+
+def test_warns_when_golfer_is_small_in_the_picture():
+    track, _ = make_swing("R", "dtl", fps=30.0)
+    assert not any("pixels tall" in w for w in analyze(track, height_in=1.8 * IN).warnings)
+    track.image[:, :, :2] *= 0.12          # ~150 px tall, like a shrunken phone clip
+    assert any("pixels tall" in w for w in analyze(track, height_in=1.8 * IN).warnings)

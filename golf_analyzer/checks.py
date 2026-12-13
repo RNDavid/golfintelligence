@@ -46,7 +46,7 @@ DEFAULT_GUIDES: list[Guide] = [
     Guide("top_hip_turn", "top", "Hip turn", "°", 35, 55),
     Guide("top_shoulder_turn", "top", "Shoulder turn", "°", 80, 105),
     Guide("top_x_factor", "top", "X-factor (shoulders minus hips)", "°"),
-    Guide("top_lead_elbow", "top", "Lead arm (180° = straight)", "°", 160, None),
+    Guide("top_lead_elbow", "top", "Lead arm (180° = straight)", "°", 160, None, best_view="face_on"),
     Guide("top_trail_elbow", "top", "Trail elbow", "°"),
     Guide("top_trail_knee", "top", "Trail knee flex", "°", best_view="dtl"),
     Guide("top_hip_sway", "top", "Hips moved toward target", "in", decimals=1, best_view="face_on"),
@@ -61,8 +61,11 @@ DEFAULT_GUIDES: list[Guide] = [
     Guide("imp_head_sway", "impact", "Head moved toward target", "in", decimals=1, best_view="face_on"),
     Guide("imp_spine_tilt", "impact", "Spine tilt away from target", "°", best_view="face_on"),
     Guide("imp_head_drop", "impact", "Head drop since address", "in", decimals=1),
-    # Tempo (frame counts, so it works without knowing the slow-motion rate)
-    Guide("tempo_ratio", "tempo", "Backswing : downswing", ": 1", 2.5, 3.5, decimals=1),
+    # Tempo (frame counts, so it works without knowing the slow-motion rate).
+    # Timed by the hands, which stop at the top about 0.1 s before the club
+    # does, so it reads lower than the club-timed 3 : 1 often quoted; no
+    # guide until there are hand-timed numbers to compare with.
+    Guide("tempo_ratio", "tempo", "Backswing : downswing (hands)", ": 1", decimals=1),
 ]
 
 
