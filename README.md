@@ -54,7 +54,7 @@ Body tracking: [MediaPipe Pose Landmarker (Heavy)](https://ai.google.dev/edge/me
 |---|---|
 | Takeaway | The hands first start moving away from where they rested at address, the way they go back (so a forward press or waggle doesn't count). Down the line, the first inches go toward the lens and barely show, so it can be found up to ~0.1 s late. |
 | Top | The highest the hands get before their fastest moment (the downswing). |
-| Impact | Coming down, the frame where the hands are closest to where they were at address. The clip's sound isn't used. |
+| Impact | Coming down, the bottom of the hands' arc: the frame where they're lowest in the picture. On real clips this was within one frame of the club meeting the ball. The clip's sound isn't used. |
 | Finish | The hands come to rest after impact (or their highest point, if the clip ends first). |
 | Address | The still frames just before the takeaway (about 0.25 s); address numbers are their median. |
 | Lead arm parallel | The lead arm (shoulder to wrist) crosses horizontal, going back and coming down. Shown in the key frames. |
@@ -77,7 +77,7 @@ Handedness is detected at the top (the hands are over the trail shoulder); the c
 | Hips moved toward ball | The same, toward the ball (early extension). | Down the line |
 | Head drop | Head height at impact compared with address. | Either |
 | Stance width | Ankle to ankle at address. | Face-on |
-| Tempo ratio (hands) | Backswing frames (takeaway to top) ÷ downswing frames (top to impact), timed by the hands. Works without knowing the slow-motion rate. The club keeps going back for about 0.1 s after the hands stop and changes direction later, so this reads lower than the club-timed 3 : 1 often quoted (on a real test clip: 1.7 : 1 by the hands, about 3 : 1 by the club judged by eye); compare it with your own clips, not with that figure. No guide range until there are hand-timed numbers to compare with. | Either |
+| Tempo ratio (hands) | Backswing frames (takeaway to top) ÷ downswing frames (top to impact), timed by the hands. Works without knowing the slow-motion rate. The club keeps going back for about 0.1 s after the hands stop and changes direction later, so this reads lower than the club-timed 3 : 1 often quoted (on a real test clip: about 1.9 : 1 by the hands, about 3 : 1 by the club judged by eye); compare it with your own clips, not with that figure. No guide range until there are hand-timed numbers to compare with. | Either |
 | Downswing sequence | When the hips, shoulders and lead arm hit their top rotation speed coming down. | Either, slow motion only |
 
 Inches come from the golfer's height: the 3D estimate is scaled so the body segments (ankle–knee–hip–shoulder–nose, about 87% of height) match it, and the picture is scaled by comparing the body's spread in the picture with its spread in the 3D estimate.
@@ -146,7 +146,7 @@ The default ranges are rough starting points from published averages for skilled
 
 - One phone camera can't see depth well. Treat the numbers as a way to **compare the same golfer across clips filmed the same way**, not as launch-monitor or lab measurements. Turn and the "?" numbers rely on MediaPipe's depth estimate.
 - The club and ball aren't tracked, so there's no shaft lean, club path, swing plane or face angle, and impact is found from the hands. Check the key-frames image and fix it by hand when it's off.
-- Key-moment detection has been checked on synthetic swings and one real 30 fps down-the-line clip, where it matched the frames picked by eye. More real clips (face-on, slow motion) are needed.
+- Key-moment detection has been checked on synthetic swings and three real down-the-line clips (30 fps and 120 fps slow motion), where impact was within one frame of the club meeting the ball. Face-on clips still need checking.
 - **Resolution matters.** The pose model needs the golfer to be a few hundred pixels tall. On a small clip (a shared or re-compressed video can be shrunk to 160 pixels) it still finds the moments, but turn reads low (on a 160-pixel test clip, shoulder turn came out around 70° and hip turn around 30° on a swing that looked fuller) and joint angles are rough; the app warns when the golfer is under 250 pixels tall. Use the original video from the phone.
 - At normal speed (30 fps), impact can be a frame off, and the hips turn about 10° in one frame near impact, so slow motion matters for impact numbers and the downswing sequence.
 - iPhone slow-motion clips play the first and last moments at normal speed. Tempo is accurate as long as the swing falls in the slow part.

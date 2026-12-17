@@ -235,9 +235,12 @@ def detect_events(img: np.ndarray, size_px: float, fps_eff: float,
         takeaway -= step
     takeaway = overrides.get("takeaway", takeaway)
 
-    # Impact: the hands come back down to where they were at address. Take
-    # the first stretch after the top in which they're in the lower third,
-    # and the frame in it where they're closest to the address position.
+    # Impact: the bottom of the hands' arc. Take the first stretch after the
+    # top in which they're in the lower third, and the frame in it where they
+    # are lowest in the picture. (On real clips this matched the frame where
+    # the club meets the ball better than "closest to the address position":
+    # golfers' hands come back higher than at address, and pass the address
+    # spot a moment before or after impact depending on the camera angle.)
     low_line = -addr_pos[1] + 0.35 * (height[top] + addr_pos[1])
     t = top + 1
     while t < T and height[t] >= low_line:
@@ -246,7 +249,7 @@ def detect_events(img: np.ndarray, size_px: float, fps_eff: float,
         a = t
         while t < T and height[t] < low_line:
             t += 1
-        impact = a + int(np.argmin(disp[a:t]))
+        impact = a + int(np.argmin(height[a:t]))
     else:  # the hands never came back down in the clip
         impact = max(top + 1, min(T - 1, t_fast))
     impact = overrides.get("impact", impact)
