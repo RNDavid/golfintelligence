@@ -1,0 +1,16 @@
+Golf Swing Analyzer for Mac (Apple-chip Macs: M1 and later)
+
+1. Open Docker Desktop and wait until it says it's running.
+2. Double-click "Start Golf Analyzer.command".
+   The first time it loads the app into Docker (about a minute).
+   Your browser opens to http://localhost:8081.
+   If the Mac says it can't open the file: right-click it, choose Open,
+   then Open again (only needed once).
+3. Drop in a swing video, enter your height, pick the camera angle and the
+   slow-motion rate (120 or 240), and press Analyze swing.
+4. When you're done, double-click "Stop Golf Analyzer.command".
+
+Videos and results are kept in the "data" folder that appears next to these
+files. Nothing leaves your computer; the app is only reachable from this Mac.
+
+Once it's loaded you can delete golf-analyzer-image.tar.xz to save space.

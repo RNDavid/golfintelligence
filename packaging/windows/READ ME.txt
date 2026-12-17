@@ -1,0 +1,17 @@
+Golf Swing Analyzer for Windows (Windows 10 or 11, 64-bit)
+
+1. Install Docker Desktop (docker.com), open it, and wait until it says
+   it's running.
+2. Double-click "Start Golf Analyzer.bat".
+   The first time it loads the app into Docker (about a minute).
+   Your browser opens to http://localhost:8081.
+   If Windows says "Windows protected your PC": click "More info", then
+   "Run anyway" (only needed once).
+3. Drop in a swing video, enter your height, pick the camera angle and the
+   slow-motion rate (120 or 240), and press Analyze swing.
+4. When you're done, double-click "Stop Golf Analyzer.bat".
+
+Videos and results are kept in the "data" folder that appears next to these
+files. Nothing leaves your computer; the app is only reachable from this PC.
+
+Once it's loaded you can delete golf-analyzer-image.tar.xz to save space.
