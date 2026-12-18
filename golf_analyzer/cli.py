@@ -84,8 +84,11 @@ def main(argv: list[str] | None = None) -> int:
         if c["value"] is None:
             continue
         flag = " ?" if c["low_confidence_for_angle"] else ""
-        guide = f"  (guide {c['guide']})" if c["guide"] else ""
-        print(f"  {c['moment']:8s} {c['label']:38s} {c['display']}{flag}{guide}")
+        extra = [f"guide {c['guide']}"] if c["guide"] else []
+        if c.get("tour"):
+            extra.append(f"tour {c['tour']['text']}")
+        extra = f"  ({'; '.join(extra)})" if extra else ""
+        print(f"  {c['moment']:8s} {c['label']:38s} {c['display']}{flag}{extra}")
     for w in summary["notes"]:
         print(f"Note: {w}")
     print(f"Files are in {args.out}/")

@@ -40,6 +40,7 @@ Give it a clip of one swing and the golfer's height. You get back:
   - **checks that fill in at address, at the top and at impact**, each with a guide range where there is one;
   - **tempo**: backswing time, downswing time and their ratio.
   It holds for a moment on the top and on impact.
+- **a comparison with tour players** in the browser app (and in the command line and JSON): where your numbers sit against published tour averages, with sources (see [Comparing with tour players](#comparing-with-tour-players)).
 - **`*_key_frames.jpg`**: address, lead arm parallel (going back), top, lead arm parallel (coming down), impact and finish side by side, to check that the moments were found correctly.
 - **`*_metrics.json`**: every number, including the downswing sequence.
 - **`*_frames.csv`**: per-frame angles and movements, for a spreadsheet.
@@ -103,7 +104,7 @@ golf-analyzer my_swing.mov --height 5ft10 --capture-fps 240   # or the command l
 pytest
 ```
 
-Layout: `golf_analyzer/pose.py` (body tracking), `analysis.py` (key moments and measurements), `checks.py` (guide ranges), `render.py` (video and panel), `pipeline.py` (one run, shared by the command line and the app), `server.py` and `web/` (the browser app). `tests/synth.py` makes a synthetic golfer with known angles and timing, seen from any angle, which the tests use to check event detection and the sign of every measurement for both hands and both camera angles.
+Layout: `golf_analyzer/pose.py` (body tracking), `analysis.py` (key moments and measurements), `checks.py` (guide ranges), `tour.py` (published tour averages), `render.py` (video and panel), `pipeline.py` (one run, shared by the command line and the app), `server.py` and `web/` (the browser app). `tests/synth.py` makes a synthetic golfer with known angles and timing, seen from any angle, which the tests use to check event detection and the sign of every measurement for both hands and both camera angles.
 
 ### Command line
 
@@ -141,6 +142,38 @@ The default ranges are rough starting points from published averages for skilled
 | `top_shoulder_turn` | 80–105° |
 | `top_lead_elbow` | ≥ 160° |
 | `imp_hips_open` | 30–50° |
+
+### Comparing with tour players
+
+The browser app has a **Compared with tour players** card: for each number with a published tour figure, a bar shows the tour spread, the tour average and where you are. The command line prints it after the guide (`tour ≈40° (35–55)`), and `*_metrics.json` has it under each check's `tour`. These are separate from the guide ranges and don't change the colored dots. The numbers are in `golf_analyzer/tour.py`, each with its sources:
+
+| Check | Tour | Where it comes from |
+|---|---|---|
+| Spine angle at address | 30–40° | About 30° of chest bend ([Golf Digest / Sportsbox AI][sportsbox]); about 40° of forward shoulder bend ([GOLF.com / GOLFTEC][golftec-bend]) |
+| Hip turn at the top | ≈40° (35–55) | About 40° ([Golf Digest / Sportsbox AI][sportsbox]); typically 35–55° ([Penn State][psu-rotation]) |
+| Shoulder turn at the top | ≈98° (85–110) | Chest turn about 98° for men, 102° for women ([Golf Digest / Sportsbox AI][sportsbox]); typically 85–110° ([Penn State][psu-rotation]) |
+| X-factor at the top | ≈58° | The two averages above, 98° − 40° |
+| Hips moved toward target, at the top | −1.7 to +0.5 in | Men with a driver ([MyGolfSpy / Sportsbox AI tour database][mgs-sway]); about 1 in away from the target ([Penn State][psu-linear]) |
+| Hips open at impact | ≈40° (25–45) | About 40° ([Golf Digest / Sportsbox AI][sportsbox]); 36° ([GOLFTEC study][golftec-study]); 30–40° ([GOLF.com / GOLFTEC][golftec-hips]); typically 25–45° ([Penn State][psu-rotation]) |
+| Shoulders open at impact | ≈30° (10–35) | Chest about 30° open ([Golf Digest / Sportsbox AI][sportsbox]); typically 10–35° ([Penn State][psu-rotation]) |
+| Hips moved toward target, at impact | ≈4 in (2.8–6.2) | Group averages 3.4–4.8 in, men with a driver 2.8–6.2 in ([MyGolfSpy / Sportsbox AI tour database][mgs-sway]); typically 2–6 in ([Penn State][psu-linear]) |
+| Tempo | 3–4 : 1, by the club | 3 : 1 is the classic figure; Sportsbox's tour averages are 3.7–3.9 : 1, men with a driver 2.7–5.1 ([MyGolfSpy][mgs-tempo]). Shown for reference only: this app times the hands, which reads lower. |
+
+Read them with care:
+
+- **They are not like-for-like.** The tour figures come from 3D systems (motion capture, body sensors, or Sportsbox AI's 3D model), mostly with a driver; these come from one phone camera. Treat a gap of a few degrees or an inch as noise.
+- **Turns are measured from a different starting point.** Tour turns are measured from the target line; this app measures from the golfer's own address. At address the hips are usually close to square but the shoulders sit 3–12° open ([Penn State][psu-rotation]), so shoulder turn at the top reads a few degrees more here and shoulders open at impact a few less. A closed stance (dropping the trail foot back) shifts both the other way.
+- **Each source places its body points differently** (chest against shoulders, pelvis against hips), and no published tour figure was found for knee flex, lead arm, head movement, spine angle change or hips moving toward the ball, so those have none.
+- **Some sources are summaries.** Most of these figures were collected from articles that report the studies, not from the studies' own tables. Check a source before relying on its number, and prefer a coach's ranges when you have them.
+
+[sportsbox]: https://www.golfdigest.com/story/useful-golf-swingfacts-sportsbox-ai-graph
+[golftec-bend]: https://golf.com/instruction/key-relationship-maintain-posture-golftec
+[golftec-study]: https://www.pga.com/archive/golftecs-swingtru-motion-study-illustrates-big-swing-differences-between
+[golftec-hips]: https://golf.com/instruction/how-much-tour-players-turn-their-hips-impact/
+[psu-rotation]: https://golf.psu.edu/interactives/rotation
+[psu-linear]: https://golf.psu.edu/biomechanics-of-golf/biomechanical-assessment-of-3d-data/linear-motions
+[mgs-sway]: https://mygolfspy.com/news-opinion/dont-sway-off-the-ball-myth-or-fact-heres-what-tour-players-do/
+[mgs-tempo]: https://mygolfspy.com/news-opinion/the-ideal-tempo-is-3-to-1-myth-or-fact-heres-what-tour-players-do/
 
 ## Known limits
 

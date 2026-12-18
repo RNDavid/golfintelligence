@@ -11,6 +11,7 @@ from typing import Callable
 
 from .analysis import EVENT_KEYS, Analysis, analyze
 from .checks import Guide, load_guides
+from .tour import compare as tour_compare
 from .pose import PoseTrack, iter_frames, track_pose, video_info
 
 # progress(stage, fraction 0..1)
@@ -149,7 +150,8 @@ def build_summary(video: Path, a: Analysis, opts: Options, slow_mo: bool) -> dic
             {"key": r.guide.key, "label": r.guide.label, "moment": r.guide.moment,
              "value": _r(r.value, 2 if r.guide.moment == "tempo" else 1), "unit": r.guide.unit,
              "display": r.value_text(), "guide": r.range_text(), "status": r.status,
-             "low_confidence_for_angle": r.low_confidence}
+             "low_confidence_for_angle": r.low_confidence,
+             "tour": tour_compare(r.guide.key, r.value)}
             for r in a.checks
         ],
         "notes": a.warnings,

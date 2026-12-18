@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from .analysis import EVENT_KEYS
 from .pipeline import Options, output_names, probe, run
+from .tour import compare as tour_compare
 
 DATA = Path(os.environ.get("GOLF_ANALYZER_DATA", "data")).resolve()
 ANALYSES = DATA / "analyses"
@@ -183,7 +184,11 @@ def upload(file: UploadFile = File(...)):
 
 @app.get("/api/analyses/{aid}")
 def get_analysis(aid: str):
-    return _read(aid)
+    meta = _read(aid)
+    for c in (meta.get("summary") or {}).get("checks", []):
+        if "tour" not in c:  # analysed before tour numbers were added
+            c["tour"] = tour_compare(c["key"], c["value"])
+    return meta
 
 
 @app.post("/api/analyses/{aid}/run")

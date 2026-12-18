@@ -328,6 +328,7 @@ function openResult(a) {
     c.textContent = "Set the slow-motion rate (Change options) to see seconds.";
   }
   fillSequence(s.sequence);
+  fillTour(s.checks);
 
   $("#fix-panel").classList.add("hidden");
   $("#fix-btn").classList.remove("hidden");
@@ -352,6 +353,102 @@ function fillSequence(seq) {
     ? (seq.in_order ? "Hips, then shoulders, then arms: the usual efficient order." :
       "Usually the hips peak first, then the shoulders, then the arms.")
     : "Needs a 120 or 240 fps slow-motion clip; at normal speed the peaks are only a frame or two apart.";
+}
+
+const MOMENT_NAMES = { address: "at address", top: "at the top", impact: "at impact", tempo: "tempo" };
+
+function fmt(x, decimals) {
+  const v = Number(x.toFixed(decimals)) + 0;  // + 0 turns -0 into 0
+  return v.toFixed(decimals);
+}
+
+function fillTour(checks) {
+  const card = $("#tour-card");
+  const rows = $("#tour-rows");
+  const list = $("#tour-sources");
+  rows.innerHTML = "";
+  list.innerHTML = "";
+  const shown = checks.filter((c) => c.tour && c.value != null);
+  if (!shown.length) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const sources = new Map();
+  for (const c of shown) {
+    const t = c.tour;
+    for (const src of t.sources) sources.set(src.url, src.name);
+    const row = document.createElement("div");
+    row.className = "tour-row" + (c.low_confidence_for_angle ? " low" : "");
+    row.title = t.note + (c.low_confidence_for_angle
+      ? " The camera angle is poor for this measurement; film from the other angle to trust it." : "");
+
+    const name = document.createElement("div");
+    name.className = "name";
+    const small = document.createElement("small");
+    small.textContent = MOMENT_NAMES[c.moment] || c.moment;
+    name.append(c.label, small);
+
+    let middle;
+    const marks = [c.value, t.typical, t.low, t.high].filter((x) => x != null);
+    if (t.comparable && marks.length > 1) {
+      const unitSpan = c.unit === "in" ? 2 : 20;
+      let lo = Math.min(...marks), hi = Math.max(...marks);
+      const pad = Math.max((hi - lo) * 0.12, (unitSpan - (hi - lo)) / 2, 0);
+      lo -= pad; hi += pad;
+      const pos = (x) => `${((x - lo) / (hi - lo)) * 100}%`;
+      middle = document.createElement("div");
+      middle.className = "track";
+      const dec = c.unit === "in" ? 1 : 0;
+      if (t.low != null && t.high != null) {
+        const band = document.createElement("div");
+        band.className = "band";
+        band.style.left = pos(t.low);
+        band.style.width = `${((t.high - t.low) / (hi - lo)) * 100}%`;
+        middle.append(band);
+        for (const x of [t.low, t.high]) {
+          const e = document.createElement("div");
+          e.className = "end"; e.style.left = pos(x); e.textContent = fmt(x, dec);
+          middle.append(e);
+        }
+      }
+      if (t.typical != null) {
+        const tick = document.createElement("div");
+        tick.className = "tick"; tick.style.left = pos(t.typical);
+        middle.append(tick);
+      }
+      const you = document.createElement("div");
+      you.className = "you"; you.style.left = pos(c.value);
+      middle.append(you);
+    } else {
+      middle = document.createElement("div");
+      middle.className = "nobar";
+      middle.textContent = t.comparable ? "" : "Not like-for-like: " + t.note;
+    }
+
+    const nums = document.createElement("div");
+    nums.className = "nums";
+    const you = document.createElement("b");
+    you.textContent = c.display;
+    const words = [];
+    if (t.difference != null) {
+      const d = Math.abs(t.difference);
+      const dec = c.unit === "in" ? 1 : 0;
+      words.push(Number(fmt(d, dec)) === 0 ? "same as the tour average"
+        : `${fmt(d, dec)}${c.unit === "°" ? "°" : " " + c.unit} ${t.difference < 0 ? "less" : "more"} than the tour average`);
+    }
+    if (t.within != null) words.push(t.within ? "inside the tour spread" : "outside the tour spread");
+    const sub = document.createElement("small");
+    sub.textContent = `Tour ${t.text}` + (words.length ? ` · ${words.join(", ")}` : "");
+    nums.append("You ", you, sub);
+
+    row.append(name, middle, nums);
+    rows.append(row);
+  }
+  for (const [url, nm] of sources) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = nm;
+    li.append(a);
+    list.append(li);
+  }
 }
 
 function fillChecks(sel, checks, append = false) {
