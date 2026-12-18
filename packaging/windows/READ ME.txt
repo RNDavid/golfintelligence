@@ -14,4 +14,9 @@ Golf Swing Analyzer for Windows (Windows 10 or 11, 64-bit)
 Videos and results are kept in the "data" folder that appears next to these
 files. Nothing leaves your computer; the app is only reachable from this PC.
 
+Updating to a newer version: copy the new files into this same folder,
+replacing the old ones (your saved swings in "data" stay), then double-click
+"Start Golf Analyzer.bat". It loads the new version and restarts the app.
+Windows may ask you to allow the new start file once (see step 2).
+
 Once it's loaded you can delete golf-analyzer-image.tar.xz to save space.

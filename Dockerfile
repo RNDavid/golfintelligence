@@ -35,3 +35,8 @@ EXPOSE 8081
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD curl -fs http://localhost:8081/api/health || exit 1
 CMD ["golf-analyzer-ui"]
+
+# Version of the code inside, read by the start files in the ready-built
+# packages to replace an older image with a newer one.
+ARG VERSION=dev
+LABEL golf_analyzer_version=$VERSION
