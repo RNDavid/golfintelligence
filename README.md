@@ -13,7 +13,7 @@ The app runs on your own computer and opens in your web browser. Videos never le
 **Every time**
 1. Make sure Docker Desktop is open.
 2. Double-click **`start-mac.command`** (Mac) or **`start-windows.bat`** (Windows) in the project folder. The first start takes about 5 minutes while it builds; after that it's a few seconds. Your browser opens to **http://localhost:8081** (8081, so it can run next to the pitch analyzer on 8080).
-   - Mac may say the file "can't be opened because it is from an unidentified developer". Right-click it → **Open** → **Open** (only needed once).
+   - Mac may say Apple "could not verify" the file is free of malware (it's a short script, not signed by a registered developer). Click **Done**, then open **System Settings → Privacy & Security**, scroll down to the message about the file, click **Open Anyway**, and enter your password. Only needed once per file (start and stop). Or, in Terminal: type `xattr -dr com.apple.quarantine ` (with the space), drag the project folder into the window, and press Enter.
    - If double-clicking opens a text editor or does nothing: open Terminal, type `chmod +x ` (with the space), drag `start-mac.command` and `stop-mac.command` into the window, press Enter, then double-click again.
 3. Drop in a video, enter the golfer's height, choose the camera angle (or let it detect), choose whether it was filmed in slow motion (120 or 240 fps), and press **Analyze swing**.
 4. When you're done, double-click **`stop-mac.command`** / **`stop-windows.bat`**, or leave it running. It's only reachable from your own computer.
